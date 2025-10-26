@@ -79,7 +79,7 @@ class _CustomDropdownFieldState extends State<CustomDropdownField> {
             isExpanded: true,
             
             // Garante que o valor inicial seja nulo se não estiver na lista efetiva
-            value: effectiveItems.contains(_selectedValue) ? _selectedValue : null,
+            initialValue: effectiveItems.contains(_selectedValue) ? _selectedValue : null,
             
             items: effectiveItems.map((String value) {
               return DropdownMenuItem<String>(
