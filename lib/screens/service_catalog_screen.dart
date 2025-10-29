@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../data/service_data.dart';
+import '../widgets/service_card.dart';
 import '../state/app_state.dart';
 
 class ServiceCatalogScreen extends StatelessWidget {
@@ -49,7 +51,6 @@ class ServiceCatalogScreen extends StatelessWidget {
                 )
               ],
             ),
-          // Botão de Sair/Logout
           IconButton(onPressed: appState.logout, icon: const Icon(Icons.logout, color: Colors.white)),
         ],
       ),
@@ -83,24 +84,32 @@ class ServiceCatalogScreen extends StatelessWidget {
           ),
         ),
       ),
-      // CORPO SIMPLIFICADO (SEM OS CARDS)
-      body: const Center(
+      body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(32.0),
+          padding: const EdgeInsets.all(16.0),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.check_circle_outline, size: 80, color: greenAccent),
-              SizedBox(height: 20),
-              Text(
-                'Bem-vindo!',
-                style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text(
+                'Categorias',
+                style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold),
               ),
-              SizedBox(height: 10),
-              Text(
-                'Tela de Serviços \nO catálogo de cards será implementado na próxima etapa.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16.0, color: Colors.grey),
+              const Divider(),
+              const SizedBox(height: 16.0),
+              // GridView para o Catálogo de Serviços (3 colunas)
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3, 
+                  crossAxisSpacing: 16.0,
+                  mainAxisSpacing: 16.0,
+                  childAspectRatio: 0.85, 
+                ),
+                itemCount: serviceCategories.length,
+                itemBuilder: (context, index) {
+                  return ServiceCard(service: serviceCategories[index]);
+                },
               ),
             ],
           ),
