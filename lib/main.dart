@@ -46,7 +46,7 @@ class MyApp extends StatelessWidget {
     final appState = Provider.of<AppState>(context);
 
     return MaterialApp(
-      title: 'GLPI Mobile',
+      title: 'GLPI Mobile TESTE',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: primaryAppColor,
@@ -54,7 +54,7 @@ class MyApp extends StatelessWidget {
         visualDensity: VisualDensity.adaptivePlatformDensity,
         appBarTheme: const AppBarTheme(
           backgroundColor: primaryAppColor,
-          foregroundColor: Colors.white,
+          foregroundColor: Color.fromARGB(255, 212, 0, 0),
         ),
       ),
       // Navegação Condicional: Se autenticado -> Catálogo, senão -> Login
