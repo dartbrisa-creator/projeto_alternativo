@@ -6,7 +6,7 @@ class ServiceCategory {
   final String name;
   final IconData icon;
   final Color color;
-  final String route; 
+  final String route;
 
   const ServiceCategory({
     required this.name,
@@ -18,7 +18,34 @@ class ServiceCategory {
 
 // Lista de Dados (Mock Data) com os Serviços (Baseado no seu Catálogo GLPI)
 const List<ServiceCategory> serviceCategories = [
-  ServiceCategory(name: "Ar-Condicionado", icon: FontAwesomeIcons.snowflake, color: Color(0xFF990000), route: '/form/ar_condicionado'),
-  ServiceCategory(name: "Carregadores", icon: FontAwesomeIcons.peopleCarry, color: Color(0xFFBF9000), route: '/form/carregadores'),
-  
+  ServiceCategory(
+    name: "Ar-Condicionado",
+    icon: FontAwesomeIcons.snowflake,
+    color: Color(0xFF990000),
+    route: '/form/ar_condicionado',
+  ),
+  ServiceCategory(
+    name: "Carregadores",
+    icon: FontAwesomeIcons.peopleCarry,
+    color: Color(0xFFBF9000),
+    route: '/form/carregadores',
+  ),
+  ServiceCategory(
+    name: "Mensageria",
+    icon: FontAwesomeIcons.envelope,
+    color: Color(0xFFBF9000),
+    route: '/form/mensageria',
+  ),
+  ServiceCategory(
+    name: "Pedreiro",
+    icon: FontAwesomeIcons.screwdriverWrench,
+    color: Color(0xFF990000),
+    route: '/form/pedreiro',
+  ),
+  ServiceCategory(
+    name: "Pintura",
+    icon: FontAwesomeIcons.paintRoller,
+    color: Color(0xFF990000),
+    route: '/form/pintura',
+  ),
 ];
