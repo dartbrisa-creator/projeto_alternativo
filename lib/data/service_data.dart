@@ -20,5 +20,7 @@ class ServiceCategory {
 const List<ServiceCategory> serviceCategories = [
   ServiceCategory(name: "Ar-Condicionado", icon: FontAwesomeIcons.snowflake, color: Color(0xFF990000), route: '/form/ar_condicionado'),
   ServiceCategory(name: "Carregadores", icon: FontAwesomeIcons.peopleCarry, color: Color(0xFFBF9000), route: '/form/carregadores'),
-  
+  ServiceCategory(name: "Projeto", icon: FontAwesomeIcons.solidPenToSquare, color: Color(0xFF990000), route: '/form/projeto'),
+  ServiceCategory(name: "Técnico de Redes", icon: FontAwesomeIcons.networkWired, color: Color(0xFF990000), route: '/form/redes'),
+  ServiceCategory(name: "Vidraçaria", icon: FontAwesomeIcons.tableColumns, color: Color(0xFF990000), route: '/form/vidracaria'),
 ];
