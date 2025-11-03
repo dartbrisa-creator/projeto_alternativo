@@ -1,8 +1,11 @@
+// lib/screens/service_catalog_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../data/service_data.dart';
 import '../widgets/service_card.dart';
 import '../state/app_state.dart';
+// Importação da nova tela
+import 'my_tickets_screen.dart'; //
 
 class ServiceCatalogScreen extends StatelessWidget {
   const ServiceCatalogScreen({super.key});
@@ -69,6 +72,7 @@ class ServiceCatalogScreen extends StatelessWidget {
                 leading: const Icon(Icons.home, color: Colors.white),
                 title: const Text('Serviços', style: TextStyle(color: Colors.white)),
                 onTap: () {
+                  // O item 'Serviços' apenas fecha o drawer, pois já está nesta tela.
                   Navigator.pop(context); 
                 },
               ),
@@ -76,8 +80,13 @@ class ServiceCatalogScreen extends StatelessWidget {
                 leading: const Icon(Icons.list_alt, color: Colors.white),
                 title: const Text('Meus Chamados', style: TextStyle(color: Colors.white)),
                 onTap: () {
-                  // Futura navegação para Meus Chamados
+                  // Fecha o drawer e navega para a nova tela MyTicketsScreen.
                   Navigator.pop(context);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const MyTicketsScreen(),
+                    ),
+                  );
                 },
               ),
             ],
