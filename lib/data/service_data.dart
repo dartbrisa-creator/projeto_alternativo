@@ -33,5 +33,6 @@ const List<ServiceCategory> serviceCategories = [
   ServiceCategory(name: "Pintura", icon: FontAwesomeIcons.paintRoller, color: Color(0xFF990000), route: '/form/pintura'),
   ServiceCategory(name: "Projeto", icon: FontAwesomeIcons.solidPenToSquare, color: Color(0xFF990000), route: '/form/projeto'),
   ServiceCategory(name: "Técnico de Redes", icon: FontAwesomeIcons.networkWired, color: Color(0xFF990000), route: '/form/redes'),
+  ServiceCategory(name: "Vidraçaria", icon: FontAwesomeIcons.tableColumns, color: Color(0xFF990000), route: '/form/vidracaria'),
 
 ];
