@@ -24,4 +24,11 @@ const List<ServiceCategory> serviceCategories = [
   ServiceCategory(name: "Limpeza", icon: FontAwesomeIcons.broom, color: Color(0xFFBF9000), route: '/form/limpeza'),
   ServiceCategory(name: "Marcenaria", icon: FontAwesomeIcons.toolbox, color: Color(0xFF990000), route: '/form/marcenaria'),
 
+  ServiceCategory(name: "Copa", icon: FontAwesomeIcons.mugHot, color: Color(0xFFBF9000), route: '/form/copa'),
+  ServiceCategory(name: "Elevadores", icon: FontAwesomeIcons.upDown, color: Color(0xFF990000), route: '/form/elevadores'),
+  ServiceCategory(name: "Elétrica", icon: FontAwesomeIcons.bolt, color: Color(0xFF990000), route: '/form/eletrica'),
+  ServiceCategory(name: "Hidráulica", icon: FontAwesomeIcons.faucet, color: Color(0xFF990000), route: '/form/hidraulica'),
+  ServiceCategory(name: "Projeto", icon: FontAwesomeIcons.solidPenToSquare, color: Color(0xFF990000), route: '/form/projeto'),
+  ServiceCategory(name: "Técnico de Redes", icon: FontAwesomeIcons.networkWired, color: Color(0xFF990000), route: '/form/redes'),
+  ServiceCategory(name: "Vidraçaria", icon: FontAwesomeIcons.tableColumns, color: Color(0xFF990000), route: '/form/vidracaria'),
 ];
