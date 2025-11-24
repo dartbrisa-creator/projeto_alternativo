@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../widgets/anexar_arquivo_widget.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/custom_dropdown_field.dart';
+import 'package:provider/provider.dart'; // NOVO
+import '../state/app_state.dart'; // NOVO
 
 class FormTemplate extends StatefulWidget {
   final String serviceName;
@@ -60,35 +62,39 @@ class _FormTemplateState extends State<FormTemplate> {
     super.dispose();
   }
 
-  void _enviarFormulario() {
+  void _enviarFormulario() async { // AGORA É ASSÍNCRONO
     if (_formKey.currentState!.validate()) {
-      // Aqui, o _formKey.currentState!.validate() garante que os validators
-      // dos CustomTextFields e CustomDropdownFields foram executados.
-      
+      // 1. Acessa o AppState
+      final appState = Provider.of<AppState>(context, listen: false); 
+
+      // 2. Monta o mapa de dados, usando as chaves do modelo GlpiTicket
       final dados = {
-        'Serviço': widget.serviceName,
-        'AtendimentoPara': _atendimentoPara,
-        // Coleta o texto dos controllers e o valor dos dropdowns
-        'NomePessoa': _atendimentoPara == 'Para outra Pessoa' ? _nomePessoaController.text : null,
-        'Localização': widget.includeLocalizacao ? _localizacao : 'Não Aplicável',
-        'Telefone': _telefoneController.text,
-        'Urgência': widget.includeUrgencia ? (_urgencia ?? '3 - Média') : 'Não Aplicável',
-        'Tipo': _tipoDetalhamento,
-        'Assunto': _assuntoController.text,
-        'Descrição': _descricaoController.text,
-        'CampoExtra': widget.extraFieldsBuilder != null ? _extraDropdownValue : null,
-        // Arquivo anexado precisaria de uma lógica de upload aqui
+        'serviceName': widget.serviceName, 
+        'atendimentoPara': _atendimentoPara ?? 'Para mim',
+        'nomePessoa': _atendimentoPara == 'Para outra Pessoa' && widget.includeNomePessoa ? _nomePessoaController.text : null,
+        'localizacao': widget.includeLocalizacao ? (_localizacao ?? 'Não Informado') : 'Não Aplicável',
+        'telefone': _telefoneController.text,
+        'urgencia': widget.includeUrgencia ? (_urgencia ?? '3 - Média (Padrão)') : null,
+        'tipo': _tipoDetalhamento ?? '', 
+        'assunto': _assuntoController.text, 
+        'descricao': _descricaoController.text, 
+        // Nota: 'CampoExtra' não faz parte do GlpiTicket, mas pode ser mantido para debug
+        'CampoExtra': widget.extraFieldsBuilder != null ? _extraDropdownValue : null, 
       };
       
       print('Dados a enviar: $dados');
       
+      // 3. Chama o AppState para submeter o ticket
+      final String message = await appState.submitTicket(dados); 
+      
+      // 4. Exibe o resultado e volta
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Solicitação para ${widget.serviceName} enviada (MOCK)!'),
-          backgroundColor: Colors.green,
+          content: Text(message),
+          backgroundColor: message.contains('sucesso') ? Colors.green : Colors.orange,
         ),
       );
-      // Navigator.of(context).pop(); 
+      Navigator.of(context).pop(); // Volta ao catálogo
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
