@@ -5,11 +5,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart'; // NOVO: Para câmera
 import 'dart:io' show File; // NOVO: Para pegar o tamanho do arquivo da câmera
 
-// Opcional: Se você ainda não adicionou os pacotes, inclua-os no pubspec.yaml:
-// dependencies:
-//   file_picker: ^6.1.1 
-//   image_picker: ^1.0.4 
-
 class AnexarArquivoWidget extends StatefulWidget {
   // Você pode adicionar um callback para notificar o formulário pai
   // sobre o arquivo selecionado, se necessário.
