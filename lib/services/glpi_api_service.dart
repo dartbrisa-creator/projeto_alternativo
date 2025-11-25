@@ -127,18 +127,93 @@ class GlpiApiService {
     */
     return {'success': false, 'error_message': 'A API real não foi implementada ou ativada.'};
   }
+  
+  // ====================================================================
+  // NOVO: 3. ATUALIZAÇÃO DE STATUS DE TICKET (MOCKADO)
+  // ====================================================================
+  Future<Map<String, dynamic>> updateTicketStatus(String ticketId, String newStatus, String sessionToken) async {
+    debugPrint('Preparando atualização do ticket $ticketId para status: $newStatus');
+
+    if (!_useRealApi) {
+      try {
+        // Simula falha de rede intermitente (para testar offline/sincronização)
+        if (DateTime.now().second % 10 < 2) {
+          throw Exception('Simulação: Falha na conexão de rede durante a atualização.');
+        }
+
+        // Simula tempo de resposta do servidor
+        await Future.delayed(const Duration(milliseconds: 800)); 
+        
+        // Sucesso simulado
+        return {
+          'success': true,
+          'message': 'Status do ticket $ticketId atualizado para $newStatus com sucesso!',
+        };
+
+      } catch (e) {
+        return {
+          'success': false,
+          'error_message': 'Falha na conexão ou servidor indisponível (MOCK): $e',
+        };
+      }
+    }
+    // ------------------------ CÓDIGO DE API REAL (COMENTADO) ------------------------
+    /*
+    const String _glpiBaseUrl = "http://seu-servidor-glpi.com/apirest.php/";
+    const String _glpiAppToken = "SEU_APP_TOKEN_GLPI";
+
+    // Mapeamento de status para IDs GLPI (Exemplo)
+    final Map<String, int> statusMap = {
+      'Novo': 1,
+      'Pendente': 2,
+      'Em andamento': 3,
+      'Concluído': 6,
+    };
+    
+    final statusId = statusMap[newStatus] ?? 1;
+
+    final payload = {
+      "input": {
+        "id": ticketId,
+        "status": statusId,
+      }
+    };
+
+    try {
+      final url = Uri.parse(_glpiBaseUrl + 'Ticket/$ticketId');
+      final response = await http.put(
+        url,
+        headers: {
+          'Content-Type': 'application/json', 
+          'App-Token': _glpiAppToken,
+          'Session-Token': sessionToken,
+        },
+        body: json.encode(payload),
+      );
+
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': 'Status atualizado com sucesso.'};
+      } else {
+        return {'success': false, 'error_message': 'Erro HTTP: ${response.statusCode}'};
+      }
+    } catch (e) {
+      return {'success': false, 'error_message': 'Erro de rede real: $e'};
+    }
+    */
+    return {'success': false, 'error_message': 'A API real não foi implementada ou ativada.'};
+  }
 
   // ====================================================================
-  // 3. CONSULTA DE TICKETS (MOCKADO / FUTURO HTTP)
+  // 4. CONSULTA DE TICKETS (MOCKADO / FUTURO HTTP)
   // ====================================================================
   Future<List<Map<String, dynamic>>> getTickets(String sessionToken) async {
     // ---------------------- CÓDIGO DE SIMULAÇÃO (MOCK) ----------------------
     if (!_useRealApi) {
       await Future.delayed(const Duration(seconds: 1));
       return [
-        {"id": "TKT100", "assunto": "Ar-Condicionado: Sala B", "status": "Novo"},
-        {"id": "TKT101", "assunto": "Elétrica: Troca de Lâmpada", "status": "Em andamento"},
-        {"id": "TKT102", "assunto": "Jardinagem: Podar árvore", "status": "Concluído"},
+        {"id": "TKT100", "assunto": "Ar-Condicionado: Sala B", "status": "Novo", "serviceName": "Ar-Condicionado"},
+        {"id": "TKT101", "assunto": "Elétrica: Troca de Lâmpada", "status": "Em andamento", "serviceName": "Elétrica"},
+        {"id": "TKT102", "assunto": "Jardinagem: Podar árvore", "status": "Concluído", "serviceName": "Jardinagem"},
       ];
     }
     // ------------------------ CÓDIGO DE API REAL (COMENTADO) ------------------------

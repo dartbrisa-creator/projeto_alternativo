@@ -1,18 +1,15 @@
-// ARQUIVO: lib/widgets/anexar_arquivo_widget.dart
-
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:image_picker/image_picker.dart'; // NOVO: Para câmera
-import 'dart:io' show File; // NOVO: Para pegar o tamanho do arquivo da câmera
+import 'package:image_picker/image_picker.dart'; 
+import 'dart:io' show File; 
 
 class AnexarArquivoWidget extends StatefulWidget {
-  // Você pode adicionar um callback para notificar o formulário pai
-  // sobre o arquivo selecionado, se necessário.
-  // final ValueChanged<PlatformFile?>? onFileSelected;
+  // NOVO: Adiciona um callback para notificar o formulário pai sobre o arquivo selecionado.
+  final ValueChanged<PlatformFile?> onFileSelected;
 
   const AnexarArquivoWidget({
     super.key,
-    // this.onFileSelected,
+    required this.onFileSelected, // O callback agora é obrigatório
   });
 
   @override
@@ -23,41 +20,41 @@ class _AnexarArquivoWidgetState extends State<AnexarArquivoWidget> {
   // Variável para armazenar as informações do arquivo selecionado
   PlatformFile? _arquivoSelecionado;
   
-  // Instância do ImagePicker (NOVO)
+  // Instância do ImagePicker
   final ImagePicker _picker = ImagePicker();
 
-  // Função para abrir o seletor de arquivos (MANTIDA)
+  // Função para abrir o seletor de arquivos
   Future<void> _selecionarArquivo() async {
-    // Abre o seletor. Pode-se usar FileType.image, FileType.video, FileType.custom, etc.
     FilePickerResult? resultado = await FilePicker.platform.pickFiles(
-      type: FileType.any, // Permite qualquer tipo de arquivo
-      allowMultiple: false, // Permite selecionar apenas um arquivo
+      type: FileType.any, 
+      allowMultiple: false, 
     );
 
     if (resultado != null) {
-      // Se um arquivo foi selecionado
       setState(() {
         _arquivoSelecionado = resultado.files.first;
       });
-      // if (widget.onFileSelected != null) {
-      //   widget.onFileSelected!(_arquivoSelecionado);
-      // }
+      // Chama o callback
+      widget.onFileSelected(_arquivoSelecionado); 
     } else {
-      // O usuário cancelou a seleção
+      // Se o usuário cancelar, garante que o estado e o callback sejam limpos.
+      setState(() {
+        _arquivoSelecionado = null;
+      });
+      widget.onFileSelected(null);
     }
   }
 
-  // Função para abrir a câmera (NOVA)
+  // Função para abrir a câmera
   Future<void> _tirarFoto() async {
     final XFile? foto = await _picker.pickImage(
       source: ImageSource.camera,
-      imageQuality: 80, // Qualidade da imagem para otimização
+      imageQuality: 80, 
     );
 
     if (foto != null) {
       try {
-        // Converte o XFile do image_picker para PlatformFile do file_picker
-        final file = File(foto.path!);
+        final file = File(foto.path);
         final int size = await file.length();
         
         final PlatformFile arquivoFoto = PlatformFile(
@@ -70,9 +67,12 @@ class _AnexarArquivoWidgetState extends State<AnexarArquivoWidget> {
         setState(() {
           _arquivoSelecionado = arquivoFoto;
         });
+        // Chama o callback
+        widget.onFileSelected(_arquivoSelecionado); 
+
       } catch (e) {
         debugPrint('Erro ao processar foto: $e');
-        // Opcional: Mostrar erro ao usuário
+        widget.onFileSelected(null);
       }
     }
   }
@@ -100,21 +100,20 @@ class _AnexarArquivoWidgetState extends State<AnexarArquivoWidget> {
           // Sub-título/Ajuda
           const Padding(
             padding: EdgeInsets.only(top: 4.0),
-            child: Text('Se necessário, anexe arquivo aqui ou tire uma foto.', // TEXTO ATUALIZADO
+            child: Text('Se necessário, anexe arquivo aqui ou tire uma foto.', 
               style: TextStyle(fontSize: 12, color: Colors.grey)),
           ),
           
           const SizedBox(height: 8.0),
           
-          // Área de Ações: Câmera + Seleção de Arquivo (NOVA ESTRUTURA)
+          // Área de Ações: Câmera + Seleção de Arquivo
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // 1. BOTÃO DA CÂMERA (Novo)
+              // 1. BOTÃO DA CÂMERA
               GestureDetector(
                 onTap: _tirarFoto,
                 child: Container(
-                  // Usamos o mesmo padding vertical do campo ao lado para alinhar
                   padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 16.0),
                   margin: const EdgeInsets.only(right: 8.0),
                   decoration: BoxDecoration(
@@ -132,7 +131,7 @@ class _AnexarArquivoWidgetState extends State<AnexarArquivoWidget> {
                 ),
               ),
 
-              // 2. CAMPO PRINCIPAL DE SELEÇÃO DE ARQUIVO (Existente, agora expandido)
+              // 2. CAMPO PRINCIPAL DE SELEÇÃO DE ARQUIVO
               Expanded(
                 child: GestureDetector(
                   onTap: _selecionarArquivo,

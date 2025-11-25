@@ -1,11 +1,10 @@
-// lib/screens/service_catalog_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../data/service_data.dart';
 import '../widgets/service_card.dart';
 import '../state/app_state.dart';
-// Importação da nova tela
-import 'my_tickets_screen.dart'; //
+import 'my_tickets_screen.dart'; 
+import 'ticket_message_screen.dart'; 
 
 class ServiceCatalogScreen extends StatelessWidget {
   const ServiceCatalogScreen({super.key});
@@ -85,6 +84,21 @@ class ServiceCatalogScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const MyTicketsScreen(),
+                    ),
+                  );
+                },
+              ),
+              // ALA DE MENSAGENS DE TICKETS
+              ListTile(
+                leading: const Icon(Icons.message, color: Colors.white),
+                title: const Text('Mensagens de Tickets', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  // Fecha o drawer e navega para a nova tela TicketMessageScreen.
+                  Navigator.pop(context);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      // CORRIGIDO: Agora pode ser chamado sem o ticketId
+                      builder: (context) => const TicketMessageScreen(), 
                     ),
                   );
                 },

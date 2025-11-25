@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../widgets/anexar_arquivo_widget.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/custom_dropdown_field.dart';
-import 'package:provider/provider.dart'; // NOVO
-import '../state/app_state.dart'; // NOVO
+import 'package:provider/provider.dart'; 
+import '../state/app_state.dart'; 
+import 'package:file_picker/file_picker.dart'; // NOVO: Para usar PlatformFile no callback
 
 class FormTemplate extends StatefulWidget {
   final String serviceName;
@@ -40,7 +41,7 @@ class FormTemplate extends StatefulWidget {
 class _FormTemplateState extends State<FormTemplate> {
   final _formKey = GlobalKey<FormState>();
   
-  // Controllers para campos de texto (TextFormField no CustomTextField)
+  // Controllers para campos de texto 
   final TextEditingController _nomePessoaController = TextEditingController();
   final TextEditingController _telefoneController = TextEditingController();
   final TextEditingController _assuntoController = TextEditingController();
@@ -51,7 +52,12 @@ class _FormTemplateState extends State<FormTemplate> {
   String? _localizacao;
   String? _urgencia;
   String? _tipoDetalhamento; 
-  String? _extraDropdownValue; // Para armazenar o valor do extraFieldsBuilder
+  String? _extraDropdownValue; 
+  
+  // NOVO: Variáveis para armazenar o anexo
+  String? _anexoPath;
+  String? _anexoName;
+
 
   @override
   void dispose() {
@@ -61,13 +67,22 @@ class _FormTemplateState extends State<FormTemplate> {
     _descricaoController.dispose();
     super.dispose();
   }
+  
+  // NOVO: Callback para receber os dados do anexo
+  void _onAnexoSelected(PlatformFile? file) {
+    setState(() {
+      _anexoPath = file?.path;
+      _anexoName = file?.name;
+    });
+  }
 
-  void _enviarFormulario() async { // AGORA É ASSÍNCRONO
+
+  void _enviarFormulario() async { 
     if (_formKey.currentState!.validate()) {
       // 1. Acessa o AppState
       final appState = Provider.of<AppState>(context, listen: false); 
-
-      // 2. Monta o mapa de dados, usando as chaves do modelo GlpiTicket
+      
+      // 2. Monta o mapa de dados, incluindo os campos de anexo
       final dados = {
         'serviceName': widget.serviceName, 
         'atendimentoPara': _atendimentoPara ?? 'Para mim',
@@ -78,7 +93,8 @@ class _FormTemplateState extends State<FormTemplate> {
         'tipo': _tipoDetalhamento ?? '', 
         'assunto': _assuntoController.text, 
         'descricao': _descricaoController.text, 
-        // Nota: 'CampoExtra' não faz parte do GlpiTicket, mas pode ser mantido para debug
+        'anexoPath': _anexoPath, // NOVO
+        'anexoName': _anexoName, // NOVO
         'CampoExtra': widget.extraFieldsBuilder != null ? _extraDropdownValue : null, 
       };
       
@@ -94,7 +110,7 @@ class _FormTemplateState extends State<FormTemplate> {
           backgroundColor: message.contains('sucesso') ? Colors.green : Colors.orange,
         ),
       );
-      Navigator.of(context).pop(); // Volta ao catálogo
+      Navigator.of(context).pop(); 
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -213,7 +229,9 @@ class _FormTemplateState extends State<FormTemplate> {
 
               // CAMPO 9: Anexar Arquivo (Opcional)
               if (widget.includeAnexo)
-                const AnexarArquivoWidget(), 
+                AnexarArquivoWidget(
+                  onFileSelected: _onAnexoSelected, // NOVO: Passando o callback
+                ), 
               
               const SizedBox(height: 40.0),
               

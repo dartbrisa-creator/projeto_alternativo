@@ -12,6 +12,8 @@ class GlpiTicket {
   final String tipo; // Detalhamento
   final String assunto;
   final String descricao;
+  final String? anexoPath; // NOVO: Caminho local do arquivo/foto
+  final String? anexoName; // NOVO: Nome do arquivo/foto
 
   GlpiTicket({
     required this.serviceName,
@@ -23,6 +25,8 @@ class GlpiTicket {
     required this.tipo,
     required this.assunto,
     required this.descricao,
+    this.anexoPath, // NOVO
+    this.anexoName, // NOVO
   });
 
   // Converte o objeto GlpiTicket para um Map (para salvar no SharedPreferences/JSON)
@@ -37,6 +41,8 @@ class GlpiTicket {
       'tipo': tipo,
       'assunto': assunto,
       'descricao': descricao,
+      'anexoPath': anexoPath, // NOVO
+      'anexoName': anexoName, // NOVO
     };
   }
 
@@ -53,6 +59,8 @@ class GlpiTicket {
       tipo: map['tipo'] ?? '',
       assunto: map['assunto'] ?? '',
       descricao: map['descricao'] ?? '',
+      anexoPath: map['anexoPath'] as String?, // NOVO
+      anexoName: map['anexoName'] as String?, // NOVO
     );
   }
 }

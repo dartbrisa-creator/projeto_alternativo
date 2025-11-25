@@ -24,7 +24,7 @@ class AppState extends ChangeNotifier {
     _loadPendingTickets(); // CARREGA TICKETS PENDENTES AO INICIAR
   }
 
-  // NOVO: Método para salvar a fila de tickets pendentes no storage local
+  // Método para salvar a fila de tickets pendentes no storage local
   Future<void> _savePendingTickets() async {
     final prefs = await SharedPreferences.getInstance();
     // Converte a lista de objetos GlpiTicket para uma lista de strings JSON
@@ -34,7 +34,7 @@ class AppState extends ChangeNotifier {
     await prefs.setStringList('pendingTickets', ticketsJson);
   }
 
-  // NOVO: Método para carregar a fila de tickets pendentes do storage local
+  // Método para carregar a fila de tickets pendentes do storage local
   Future<void> _loadPendingTickets() async {
     final prefs = await SharedPreferences.getInstance();
     final ticketsJson = prefs.getStringList('pendingTickets') ?? [];
@@ -49,31 +49,22 @@ class AppState extends ChangeNotifier {
   // Método para carregar o estado salvo localmente (Requisito Offline)
   Future<void> _loadState() async {
     final prefs = await SharedPreferences.getInstance();
-    // No projeto real, você buscaria o token salvo
     _sessionToken = prefs.getString('sessionToken'); 
-    
-    // CORREÇÃO: Verificamos explicitamente se o token NÃO é nulo
     _isAuthenticated = _sessionToken != null; 
-    
-    // Lógica futura real: carregar a fila de tickets pendentes do storage local
-    
     notifyListeners();
   }
 
   // --- Lógica de Autenticação (Chamada pela LoginScreen) ---
-  // Resolve o erro: The method 'authenticate' isn't defined
   Future<bool> authenticate(String user, String password) async {
     final token = await _apiService.authenticate(user, password);
     
     if (token != null) {
       _sessionToken = token;
       _isAuthenticated = true;
-      // No projeto real: Salvar o token no SharedPreferences (ou Secure Storage)
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('sessionToken', token);
       
       notifyListeners();
-      // Tenta sincronizar tickets pendentes após o login
       synchronizeTickets(); 
       return true;
     } else {
@@ -94,7 +85,6 @@ class AppState extends ChangeNotifier {
 
   // --- Lógica de Criação e Sincronização de Tickets (Requisito: Offline) ---
   
-  // REMOÇÃO DO @override: Agora o método não gera mais o aviso de análise.
   Future<String> submitTicket(Map<String, dynamic> formData) async {
     // ----------------------------------------------------
     // LÓGICA DE TESTE: IGNORA A CHAMADA DE API E SALVA OFFLINE
@@ -107,11 +97,11 @@ class AppState extends ChangeNotifier {
     
     notifyListeners();
     // Mensagem indicando que o formulário foi processado e salvo (offline)
-    return "Chamado salvo com sucesso e pronto para sincronizar (TESTE)."; 
+    return "Chamado salvo localmente com sucesso e pronto para sincronizar (TESTE)."; 
   }
 
 
-  // NOVO: Método para buscar a lista de tickets (online mock + offline)
+  // Método para buscar a lista de tickets (online mock + offline)
   Future<List<Map<String, dynamic>>> fetchTickets() async {
     List<Map<String, dynamic>> onlineTickets = [];
     
@@ -126,10 +116,26 @@ class AppState extends ChangeNotifier {
         ..['id'] = 'OFFLINE-${t.assunto.hashCode.abs()}' // ID Fictício
         ..['status'] = 'Pendente (Offline)' // Status claro
         ..['serviceName'] = t.serviceName; // Adiciona o nome do serviço para exibição
+        // anexoPath e anexoName já estão inclusos via t.toMap()
     }).toList();
     
     // 3. Combina e retorna: pendentes primeiro para destaque
     return [...offlineTickets, ...onlineTickets];
+  }
+  
+  // Método para alterar o status de um ticket (para uso futuro do Técnico)
+  Future<bool> updateTicketStatus(String ticketId, String newStatus) async {
+    if (_sessionToken == null || !_isAuthenticated) {
+      return false;
+    }
+    
+    final result = await _apiService.updateTicketStatus(
+      ticketId, 
+      newStatus, 
+      _sessionToken!,
+    );
+    
+    return result['success'] == true;
   }
 
 
@@ -141,15 +147,11 @@ class AppState extends ChangeNotifier {
     List<GlpiTicket> failedTickets = [];
 
     for (var ticket in _pendingTickets) {
-      // Tenta enviar o ticket pendente para a API
-      // O ticket.toMap() garante que os dados estão prontos para o serviço
-      // Nota: A API real simularia o sucesso ou falha aqui
       final result = await _apiService.createTicket(ticket.toMap(), _sessionToken ?? '');
 
       if (result['success'] == true) {
         syncedCount++;
       } else {
-        // Mantém na lista se a sincronização falhar novamente
         failedTickets.add(ticket);
       }
     }
