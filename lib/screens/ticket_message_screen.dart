@@ -1,12 +1,10 @@
-// ARQUIVO: lib/screens/ticket_message_screen.dart
-
 import 'package:flutter/material.dart';
 
-// Converte para StatefulWidget para gerenciar o campo de texto e a lista (mock)
 class TicketMessageScreen extends StatefulWidget {
-  final String? ticketId; 
+  // ATUALIZADO: ticketId é OBRIGATÓRIO (required)
+  final String ticketId; 
 
-  const TicketMessageScreen({super.key, this.ticketId}); 
+  const TicketMessageScreen({super.key, required this.ticketId}); 
 
   @override
   State<TicketMessageScreen> createState() => _TicketMessageScreenState();
@@ -14,10 +12,19 @@ class TicketMessageScreen extends StatefulWidget {
 
 class _TicketMessageScreenState extends State<TicketMessageScreen> {
   final TextEditingController _messageController = TextEditingController();
-  final List<Map<String, String>> _messages = [
-    {'sender': 'System', 'text': 'Bem-vindo! Esta é a área de mensagens do ticket. Status: Novo.'},
-    {'sender': 'Técnico', 'text': 'Recebi sua solicitação (ID: ${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}). Estarei no local em breve. Você pode confirmar se a porta está destrancada? (Mock Message)'},
-  ];
+  // Inicializa a lista de mensagens mockadas, contextualizada pelo ID
+  late final List<Map<String, String>> _messages;
+
+  @override
+  void initState() {
+    super.initState();
+    // Inicializa a conversa mockada
+    _messages = [
+      {'sender': 'System', 'text': 'Bem-vindo! Esta é a área de mensagens do ticket ${widget.ticketId}. Status: Novo.'},
+      {'sender': 'Técnico', 'text': 'Recebi sua solicitação (ID: ${widget.ticketId}). Você pode confirmar se a porta está destrancada? (Mock Message)'},
+    ];
+  }
+
 
   @override
   void dispose() {
@@ -38,7 +45,7 @@ class _TicketMessageScreenState extends State<TicketMessageScreen> {
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       setState(() {
-        _messages.add({'sender': 'System', 'text': 'Sua mensagem foi entregue ao técnico. Aguardando resposta.'});
+        _messages.add({'sender': 'System', 'text': 'Sua mensagem foi entregue ao técnico. Aguardando resposta. (Ticket ${widget.ticketId})'});
       });
     });
   }
@@ -47,9 +54,8 @@ class _TicketMessageScreenState extends State<TicketMessageScreen> {
   Widget build(BuildContext context) {
     const Color greenAccent = Color(0xFF00A36D);
     
-    final String displayTitle = widget.ticketId != null 
-        ? 'Chamado: ${widget.ticketId}' 
-        : 'Caixa de Mensagens';
+    // O título agora é sempre contextual
+    final String displayTitle = 'Chamado: ${widget.ticketId}';
 
     return Scaffold(
       appBar: AppBar(
@@ -62,9 +68,12 @@ class _TicketMessageScreenState extends State<TicketMessageScreen> {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(8.0),
+              // Novo: Inverte a lista para que a rolagem fique na parte inferior (comportamento de chat)
+              reverse: true, 
               itemCount: _messages.length,
               itemBuilder: (context, index) {
-                final message = _messages[index];
+                // Acesso invertido para manter a ordem cronológica visual
+                final message = _messages[_messages.length - 1 - index]; 
                 final bool isMe = message['sender'] == 'Você';
                 
                 return Align(

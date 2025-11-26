@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../state/app_state.dart'; 
 import 'ticket_message_screen.dart'; 
-import 'dart:io'; // NOVO: Para usar File()
+import 'dart:io'; 
 
 // Converte para StatefulWidget para permitir que o status seja alterado localmente
 class TicketDetailScreen extends StatefulWidget {
@@ -56,7 +56,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       case 'anexoName':
         return 'Nome do Arquivo Anexado';
       case 'anexoPath':
-        return 'Caminho Local do Anexo'; // Não será exibido na lista principal
+        return 'Caminho Local do Anexo'; 
       default:
         return key.substring(0, 1).toUpperCase() + key.substring(1); 
     }
@@ -81,7 +81,6 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4.0),
         child: ElevatedButton(
-          // Desabilita o botão se estiver atualizando ou se o status já for o atual
           onPressed: (_isUpdating || isCurrentStatus) ? null : () => _updateStatus(newStatusValue),
           style: ElevatedButton.styleFrom(
             backgroundColor: isCurrentStatus ? color.withOpacity(0.5) : color,
@@ -117,7 +116,6 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     
     // Apenas simula a chamada de API se o ticket for REAL (não offline)
     if (!ticketId.contains('OFFLINE')) {
-      // Simulação da chamada de API
       final success = await appState.updateTicketStatus(ticketId, newStatus);
 
       String apiMessage = success 
@@ -155,7 +153,8 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   Widget build(BuildContext context) {
     const Color greenAccent = Color(0xFF00A36D);
     final ticketId = _ticketData['id']?.toString() ?? 'N/A';
-    final anexoPath = _ticketData['anexoPath'] as String?; // Obtém o caminho do anexo
+    final assunto = _ticketData['assunto'] ?? 'Chamado'; // Captura o assunto
+    final anexoPath = _ticketData['anexoPath'] as String?; 
     
     // Remove campos que não são informativos ou estão vazios/nulos
     final displayKeys = _ticketData.keys
@@ -170,7 +169,8 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Detalhes: ${_ticketData['assunto'] ?? 'Chamado'}'),
+        // CORREÇÃO: Incluir ID na barra de título para visibilidade imediata
+        title: Text('Detalhes: $assunto (ID: $ticketId)'), 
         backgroundColor: greenAccent,
         foregroundColor: Colors.white,
       ),
@@ -237,7 +237,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             
             const SizedBox(height: 16),
 
-            // NOVO: Exibição da Imagem Anexada (se houver)
+            // Exibição da Imagem Anexada (se houver)
             if (anexoPath != null)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,7 +250,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8.0),
                     child: Image.file(
-                      File(anexoPath), // Exibe a imagem a partir do caminho local
+                      File(anexoPath), 
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => 
                         Container(

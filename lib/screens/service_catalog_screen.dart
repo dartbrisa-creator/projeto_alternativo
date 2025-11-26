@@ -4,7 +4,7 @@ import '../data/service_data.dart';
 import '../widgets/service_card.dart';
 import '../state/app_state.dart';
 import 'my_tickets_screen.dart'; 
-import 'ticket_message_screen.dart'; 
+import 'chat_overview_screen.dart'; 
 
 class ServiceCatalogScreen extends StatelessWidget {
   const ServiceCatalogScreen({super.key});
@@ -18,8 +18,8 @@ class ServiceCatalogScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Serviços', style: TextStyle(color: Colors.white)),
         backgroundColor: greenAccent,
+        // ... (Ações do AppBar)
         actions: [
-          // Exibe o número de tickets pendentes (sincronização offline)
           if (appState.pendingTickets.isNotEmpty)
             Stack(
               alignment: Alignment.center,
@@ -27,7 +27,6 @@ class ServiceCatalogScreen extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.cloud_upload, color: Colors.yellow),
                   onPressed: () {
-                    // Tenta sincronizar ao clicar
                     appState.synchronizeTickets(); 
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Tentando sincronizar tickets pendentes...')),
@@ -71,7 +70,6 @@ class ServiceCatalogScreen extends StatelessWidget {
                 leading: const Icon(Icons.home, color: Colors.white),
                 title: const Text('Serviços', style: TextStyle(color: Colors.white)),
                 onTap: () {
-                  // O item 'Serviços' apenas fecha o drawer, pois já está nesta tela.
                   Navigator.pop(context); 
                 },
               ),
@@ -79,7 +77,6 @@ class ServiceCatalogScreen extends StatelessWidget {
                 leading: const Icon(Icons.list_alt, color: Colors.white),
                 title: const Text('Meus Chamados', style: TextStyle(color: Colors.white)),
                 onTap: () {
-                  // Fecha o drawer e navega para a nova tela MyTicketsScreen.
                   Navigator.pop(context);
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -88,17 +85,16 @@ class ServiceCatalogScreen extends StatelessWidget {
                   );
                 },
               ),
-              // ALA DE MENSAGENS DE TICKETS
+              // NOVO: ALA DE MENSAGENS DE TICKETS
               ListTile(
                 leading: const Icon(Icons.message, color: Colors.white),
                 title: const Text('Mensagens de Tickets', style: TextStyle(color: Colors.white)),
                 onTap: () {
-                  // Fecha o drawer e navega para a nova tela TicketMessageScreen.
                   Navigator.pop(context);
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      // CORRIGIDO: Agora pode ser chamado sem o ticketId
-                      builder: (context) => const TicketMessageScreen(), 
+                      // ALTERADO: Navega para a lista de chats ativos
+                      builder: (context) => const ChatOverviewScreen(), 
                     ),
                   );
                 },
@@ -107,6 +103,7 @@ class ServiceCatalogScreen extends StatelessWidget {
           ),
         ),
       ),
+      // ... (Restante da tela ServiceCatalogScreen)
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
