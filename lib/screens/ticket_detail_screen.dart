@@ -28,8 +28,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     _ticketData = Map<String, dynamic>.from(widget.ticket);
   }
 
-  // Mapeia chaves de backend/modelo para rótulos de exibição amigáveis
-  String _getDisplayLabel(String key) {
+  // MÉTODOS ESTÁTICOS (para evitar warnings)
+  
+  static String _getDisplayLabel(String key) {
     switch (key) {
       case 'id':
         return 'ID do Chamado';
@@ -57,16 +58,25 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
         return 'Nome do Arquivo Anexado';
       case 'anexoPath':
         return 'Caminho Local do Anexo'; 
+      case 'glpi_id': 
+        return 'ID GLPI (Real)';
+      case 'prioridade': 
+        return 'Prioridade';
+      case 'criado_em': 
+        return 'Criado em';
+      case 'atualizado_em': 
+        return 'Última Atualização';
+      case 'categoria_completa': 
+        return 'Categoria Completa';
       default:
         return key.substring(0, 1).toUpperCase() + key.substring(1); 
     }
   }
   
-  // Mapeia status para cor (Baseado na lógica do MyTicketsScreen)
-  Color _getStatusColor(String status) {
+  static Color _getStatusColor(String status) {
     if (status.contains('Pendente (Offline)')) return Colors.orange;
-    if (status.contains('Concluído')) return Colors.green;
-    if (status.contains('Em andamento')) return Colors.yellow[700] ?? Colors.yellow;
+    if (status.contains('Concluído') || status.contains('Solucionado')) return Colors.green;
+    if (status.contains('Em andamento') || status.contains('Em atendimento')) return Colors.yellow[700] ?? Colors.yellow;
     if (status.contains('Novo') || status.contains('Pendente')) return Colors.red;
     return Colors.grey;
   }
@@ -89,7 +99,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
           child: _isUpdating && !isCurrentStatus 
-              ? SizedBox(
+              ? const SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
@@ -153,7 +163,8 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   Widget build(BuildContext context) {
     const Color greenAccent = Color(0xFF00A36D);
     final ticketId = _ticketData['id']?.toString() ?? 'N/A';
-    final assunto = _ticketData['assunto'] ?? 'Chamado'; // Captura o assunto
+    final assunto = _ticketData['assunto'] ?? 'Chamado'; 
+    final descricao = _ticketData['descricao'] ?? ''; 
     final anexoPath = _ticketData['anexoPath'] as String?; 
     
     // Remove campos que não são informativos ou estão vazios/nulos
@@ -163,13 +174,14 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             _ticketData[key].toString().isNotEmpty && 
             key != 'campoExtra' &&
             key != 'CampoExtra' &&
-            key != 'anexoPath' // O caminho não será exibido na lista principal de detalhes
+            key != 'anexoPath' && 
+            key != 'descricao' 
         )
         .toList();
 
     return Scaffold(
       appBar: AppBar(
-        // CORREÇÃO: Incluir ID na barra de título para visibilidade imediata
+        // Incluir ID na barra de título para visibilidade imediata
         title: Text('Detalhes: $assunto (ID: $ticketId)'), 
         backgroundColor: greenAccent,
         foregroundColor: Colors.white,
@@ -189,7 +201,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 );
               },
               icon: const Icon(Icons.chat_bubble_outline),
-              label: const Text('INICIAR CONVERSA SOBRE O TICKET'),
+              label: const Text('INICIAR CONVERSA'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blueAccent,
                 foregroundColor: Colors.white,
@@ -200,14 +212,18 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             const SizedBox(height: 20),
             
             // --- SEÇÃO DE AÇÕES DE STATUS ---
-            const Text(
-              'Ações de Status (Apenas Teste de UI)',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blueGrey),
+            SizedBox(
+              width: double.infinity, // Garante a largura total
+              child: const Text(
+                'Ações de Status',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blueGrey),
+                textAlign: TextAlign.center, // CENTRALIZAÇÃO DO TÍTULO
+              ),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                _buildStatusButton('Concluído', Colors.green, 'Concluído'),
+                _buildStatusButton('Concluído', greenAccent, 'Concluído'), 
                 _buildStatusButton('Em Andamento', Colors.yellow.shade800, 'Em andamento'),
                 _buildStatusButton('Pendente', Colors.red, 'Pendente'), 
               ],
@@ -216,10 +232,11 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
 
             // --- SEÇÃO DE STATUS ATUAL E DETALHES ---
 
-            // Cabeçalho de Status
+            // Cabeçalho de Status (JÁ CENTRALIZADO)
             Container(
               padding: const EdgeInsets.all(12),
               width: double.infinity,
+              alignment: Alignment.center, 
               decoration: BoxDecoration(
                 color: _getStatusColor(_ticketData['status']).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
@@ -232,41 +249,91 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   fontWeight: FontWeight.bold,
                   color: _getStatusColor(_ticketData['status']),
                 ),
+                textAlign: TextAlign.center, 
               ),
             ),
             
             const SizedBox(height: 16),
 
-            // Exibição da Imagem Anexada (se houver)
-            if (anexoPath != null)
+            // --- NOVO: SEÇÃO DE DESCRIÇÃO DETALHADA ---
+            if (descricao.isNotEmpty)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'IMAGEM ANEXADA',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  SizedBox(
+                    width: double.infinity,
+                    child: const Text(
+                      'DESCRIÇÃO DETALHADA',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      textAlign: TextAlign.center, // CENTRALIZAÇÃO DO TÍTULO
+                    ),
+                  ),
                   const Divider(),
                   const SizedBox(height: 8),
+                  Text(
+                    descricao, // O texto longo deve permanecer alinhado à esquerda para leitura
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.black87,
+                      height: 1.4, 
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            
+            // --- NOVO: SEÇÃO DE IMAGEM ANEXADA ---
+            if (anexoPath != null)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.center, // CENTRALIZAÇÃO DE CONTEÚDO (Imagem)
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: const Text(
+                      'IMAGEM ANEXADA',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      textAlign: TextAlign.center, // CENTRALIZAÇÃO DO TÍTULO
+                    ),
+                  ),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  // O restante do conteúdo (ClipRRect/Image) já será centralizado pelo Column.crossAxisAlignment: center
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8.0),
-                    child: Image.file(
-                      File(anexoPath), 
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => 
-                        Container(
-                          height: 150,
-                          color: Colors.grey[200],
-                          child: const Center(
-                            child: Text('Erro ao carregar imagem ou caminho inválido.', textAlign: TextAlign.center,),
+                    child: SizedBox(
+                      height: 180.0, 
+                      width: double.infinity,
+                      child: Image.file(
+                        File(anexoPath), 
+                        fit: BoxFit.cover, 
+                        errorBuilder: (context, error, stackTrace) => 
+                          Container(
+                            height: 180.0,
+                            color: Colors.grey[200],
+                            child: const Center(
+                              child: Text('Erro ao carregar imagem ou caminho inválido.', textAlign: TextAlign.center,),
+                            ),
                           ),
-                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
                 ],
               ),
-            
-            // Lista de Detalhes
+
+
+            // --- SEÇÃO DE OUTROS DETALHES (LISTA GENÉRICA) ---
+            SizedBox(
+              width: double.infinity,
+              child: const Text(
+                'OUTROS DETALHES',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                textAlign: TextAlign.center, // CENTRALIZAÇÃO DO TÍTULO
+              ),
+            ),
+            const Divider(),
+
+            // Lista de Detalhes (mantida left-aligned para legibilidade)
             ...displayKeys.map((key) {
               final value = _ticketData[key].toString();
               return Padding(

@@ -1,3 +1,5 @@
+// ARQUIVO: lib/widgets/custom_text_field.dart
+
 import 'package:flutter/material.dart';
 
 class CustomTextField extends StatelessWidget {
@@ -7,7 +9,7 @@ class CustomTextField extends StatelessWidget {
   final TextInputType keyboardType;
   final int maxLines;
   final void Function(String)? onChanged;
-  final TextEditingController? controller;
+  final TextEditingController? controller; // Variável do Controller
 
   const CustomTextField({
     super.key,
@@ -17,7 +19,7 @@ class CustomTextField extends StatelessWidget {
     this.keyboardType = TextInputType.text,
     this.maxLines = 1,
     this.onChanged,
-    this.controller, // 2. INCLUÍDO NO CONSTRUTOR
+    this.controller, // O controller é aceito aqui
   });
 
 
@@ -41,6 +43,8 @@ class CustomTextField extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           TextFormField(
+            // 🚨 CORREÇÃO CRÍTICA: Conectando o controller ao TextFormField
+            controller: controller, 
             keyboardType: keyboardType,
             decoration: InputDecoration(
               contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: maxLines > 1 ? 10.0 : 0.0),
